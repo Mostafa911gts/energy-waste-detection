@@ -134,8 +134,7 @@ The system was tested using two scenarios:
 
 ### Email Alert
 
-![Email Alert](Screenshots/email_alert.jpeg)
-
+![Email Alert](Screenshots/email_alert.jpg)
 ## Security Notes
 
 - AWS credentials and Gmail App Passwords are not stored in the source code.
