@@ -218,3 +218,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+lambda_function.zip
+
+# Secrets and credentials
+*.pem
+*.key
+credentials
+.aws/
+
+# Local files
+.DS_Store
+.vscode/
