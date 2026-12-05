@@ -1,0 +1,14 @@
+lab_role_arn = "YOUR_AWS_ROLE_ARN"
+
+vpc_id = "YOUR_VPC_ID"
+
+subnet_ids = [
+  "YOUR_SUBNET_ID_1",
+  "YOUR_SUBNET_ID_2"
+]
+
+allowed_cidr = "YOUR_PUBLIC_IP/32"
+
+gmail_address = "YOUR_GMAIL_ADDRESS"
+
+alert_recipients = "EMAIL_1,EMAIL_2"
