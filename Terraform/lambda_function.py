@@ -1,4 +1,3 @@
-
 import json
 
 THRESHOLD = 0.7285971123178043
