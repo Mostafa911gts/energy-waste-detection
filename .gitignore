@@ -235,3 +235,9 @@ credentials
 # Local files
 .DS_Store
 .vscode/
+
+*.tfplan
+*.tfvars.json
+*.secret
+terraform.rc
+.terraformrc
