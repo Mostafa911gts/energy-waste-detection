@@ -18,7 +18,7 @@ resource "aws_ecr_repository" "wattwise_inference" {
 
 resource "aws_sagemaker_model" "wattwise_model" {
   name               = "wattwise-energy-model"
-  execution_role_arn = "var.lab_role_arn"
+  execution_role_arn = var.lab_role_arn
 
   primary_container {
     image = "${aws_ecr_repository.wattwise_inference.repository_url}:v2"
@@ -45,6 +45,7 @@ resource "aws_sagemaker_endpoint_configuration" "wattwise_endpoint_config" {
     Environment = "Deployment"
   }
 }
+
 resource "aws_sagemaker_endpoint" "wattwise_endpoint" {
   name                 = "wattwise-energy-endpoint"
   endpoint_config_name = aws_sagemaker_endpoint_configuration.wattwise_endpoint_config.name
@@ -54,6 +55,7 @@ resource "aws_sagemaker_endpoint" "wattwise_endpoint" {
     Environment = "Deployment"
   }
 }
+
 data "archive_file" "lambda_zip" {
   type        = "zip"
   source_file = "${path.module}/lambda_function.py"
@@ -62,7 +64,7 @@ data "archive_file" "lambda_zip" {
 
 resource "aws_lambda_function" "wattwise_backend_tf" {
   function_name    = "wattwise-backend-terraform"
-  role             = "var.lab_role_arn"
+  role             = var.lab_role_arn
   handler          = "lambda_function.lambda_handler"
   runtime          = "python3.13"
   filename         = data.archive_file.lambda_zip.output_path
@@ -75,6 +77,7 @@ resource "aws_lambda_function" "wattwise_backend_tf" {
     Environment = "Deployment"
   }
 }
+
 resource "aws_ecr_repository" "wattwise_api" {
   name                 = "wattwise-api"
   image_tag_mutability = "MUTABLE"
@@ -92,6 +95,7 @@ resource "aws_ecr_repository" "wattwise_api" {
     Environment = "Deployment"
   }
 }
+
 resource "aws_ecs_cluster" "wattwise_cluster" {
   name = "wattwise-cluster"
 
@@ -111,7 +115,6 @@ resource "aws_cloudwatch_log_group" "wattwise_ecs_logs" {
   }
 }
 
-
 resource "aws_ecs_task_definition" "wattwise_task" {
   family                   = "wattwise-api-task"
   network_mode             = "awsvpc"
@@ -119,8 +122,8 @@ resource "aws_ecs_task_definition" "wattwise_task" {
   cpu                      = "256"
   memory                   = "512"
 
-  execution_role_arn = "var.lab_role_arn"
-  task_role_arn      = "var.lab_role_arn"
+  execution_role_arn = var.lab_role_arn
+  task_role_arn      = var.lab_role_arn
 
   container_definitions = jsonencode([
     {
@@ -182,7 +185,8 @@ resource "aws_ecs_task_definition" "wattwise_task" {
 resource "aws_security_group" "wattwise_ecs_sg" {
   name        = "wattwise-ecs-sg"
   description = "Security group for WattWise ECS API"
-  vpc_id = var.vpc_id
+  vpc_id      = var.vpc_id
+
   ingress {
     description = "FastAPI access"
     from_port   = 8000
@@ -203,6 +207,7 @@ resource "aws_security_group" "wattwise_ecs_sg" {
     Environment = "Deployment"
   }
 }
+
 resource "aws_ecs_service" "wattwise_service" {
   name            = "wattwise-api-service"
   cluster         = aws_ecs_cluster.wattwise_cluster.id
@@ -225,6 +230,7 @@ resource "aws_ecs_service" "wattwise_service" {
     Environment = "Deployment"
   }
 }
+
 resource "aws_secretsmanager_secret" "wattwise_gmail" {
   name        = "wattwise/gmail"
   description = "Gmail credentials for WattWise alerts"
